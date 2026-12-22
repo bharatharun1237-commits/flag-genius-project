@@ -1,7 +1,7 @@
+
 from io import BytesIO
 
 import pycountry
-import torch
 from PIL import Image, ImageOps, UnidentifiedImageError
 from transformers import pipeline
 
@@ -24,36 +24,55 @@ country_names.extend(
 country_names = sorted(set(country_names))
 
 
-device = 0 if torch.cuda.is_available() else -1
-return pipeline(
-    "zero-shot-image-classification",
-    model="openai/clip-vit-base-patch32",
-    device=device,
-    model_kwargs={"use_safetensors": False},
-)
+def load_classifier():
+    return pipeline(
+        "zero-shot-image-classification",
+        model="openai/clip-vit-base-patch32",
+        device=-1,
+    )
 
 
 def classify_image(image_bytes, classifier):
     try:
         image = Image.open(BytesIO(image_bytes))
+
         if image.format not in SUPPORTED_IMAGE_FORMATS:
-            raise ValueError("Please upload a JPG, JPEG, PNG, or WEBP image.")
+            raise ValueError(
+                "Please upload a JPG, JPEG, PNG, or WEBP image."
+            )
+
         image = ImageOps.exif_transpose(image)
         image = image.convert("RGB")
         image.thumbnail((1024, 1024))
+
     except UnidentifiedImageError as error:
-        raise ValueError("The uploaded file is not a valid image.") from error
+        raise ValueError(
+            "The uploaded file is not a valid image."
+        ) from error
+
     except OSError as error:
-        raise ValueError("The uploaded image could not be decoded.") from error
+        raise ValueError(
+            "The uploaded image could not be decoded."
+        ) from error
 
     results = classifier(
         image,
         candidate_labels=country_names,
         hypothesis_template="The national flag of {}.",
     )
-    results = sorted(results, key=lambda item: item["score"], reverse=True)
+
+    results = sorted(
+        results,
+        key=lambda item: item["score"],
+        reverse=True,
+    )
+
     top_predictions = [
-        {"rank": index, "country": item["label"], "confidence": item["score"]}
+        {
+            "rank": index,
+            "country": item["label"],
+            "confidence": item["score"],
+        }
         for index, item in enumerate(results[:5], 1)
     ]
 
