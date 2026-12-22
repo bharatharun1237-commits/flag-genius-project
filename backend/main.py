@@ -47,7 +47,14 @@ app.add_middleware(
     allow_methods=["GET", "POST"],
     allow_headers=["*"],
 )
-
+@app.get("/")
+async def home():
+    return {
+        "message": "Welcome to Flag Genius API",
+        "status": "running",
+        "health": "/api/health",
+        "documentation": "/docs"
+    }
 
 @app.get("/api/health")
 async def health():
