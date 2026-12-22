@@ -24,14 +24,13 @@ country_names.extend(
 country_names = sorted(set(country_names))
 
 
-def load_classifier():
-    device = 0 if torch.cuda.is_available() else -1
-    return pipeline(
-        "zero-shot-image-classification",
-        model="openai/clip-vit-base-patch32",
-        device=device,
-        model_kwargs={"use_safetensors": False},
-    )
+device = 0 if torch.cuda.is_available() else -1
+return pipeline(
+    "zero-shot-image-classification",
+    model="openai/clip-vit-base-patch32",
+    device=device,
+    model_kwargs={"use_safetensors": False},
+)
 
 
 def classify_image(image_bytes, classifier):
